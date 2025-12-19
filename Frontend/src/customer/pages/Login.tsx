@@ -58,7 +58,12 @@ const Login: React.FC<LoginProps> = ({ onClose, onSwitchToSignup, onLogin }) => 
   // Pass token and user object to parent
   onLogin(data.token, data.user)
     } catch (err: any) {
-      alert(err.message || 'Login failed')
+      // Provide a clearer message for network / CORS failures which show up as "Failed to fetch"
+      console.error('Login fetch error:', err)
+      const msg = err && err.message && err.message.toLowerCase().includes('failed to fetch')
+        ? 'Network error: could not reach the backend. Is the backend running on http://localhost:5000? Check server logs and CORS settings.'
+        : (err.message || 'Login failed')
+      alert(msg)
     } finally {
       setIsLoading(false)
     }
