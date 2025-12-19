@@ -6,6 +6,8 @@ require("dotenv").config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const path = require('path')
+const fs = require('fs')
 
 // Middleware - during local development allow all origins so the frontend can reach the API
 // Configure CORS behavior:
@@ -73,6 +75,25 @@ console.log('📌 Payments routes mounted at /api/payments');
 app.get("/", (req, res) => {
   res.send("Backend is running!");
 });
+
+// Serve frontend static files when available. Use SERVE_FRONTEND=true or
+// NODE_ENV=production to enable. This looks for Frontend/dist built files.
+const shouldServeFrontend = String(process.env.SERVE_FRONTEND || '').toLowerCase() === 'true' || process.env.NODE_ENV === 'production'
+if (shouldServeFrontend) {
+  const distPath = path.resolve(__dirname, '..', 'Frontend', 'dist')
+  if (fs.existsSync(distPath)) {
+    app.use(express.static(distPath))
+    // All other routes should serve index.html for the SPA
+    app.get('*', (req, res) => {
+      const indexFile = path.join(distPath, 'index.html')
+      if (fs.existsSync(indexFile)) return res.sendFile(indexFile)
+      return res.status(404).send('Not found')
+    })
+    console.log(`📦 Serving frontend from ${distPath}`)
+  } else {
+    console.warn(`📦 Frontend dist not found at ${distPath} — run frontend build before deploy`)
+  }
+}
 
 // ==========================
 // Start Server

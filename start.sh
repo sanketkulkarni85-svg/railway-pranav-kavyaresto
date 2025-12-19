@@ -6,6 +6,26 @@ set -e
 
 echo "[start.sh] Running start script"
 
+# 1) Build frontend (if present)
+if [ -d "Frontend" ]; then
+  echo "[start.sh] Frontend folder detected. Building frontend..."
+  cd Frontend
+  if [ -f package.json ]; then
+    if [ -f package-lock.json ]; then
+      npm ci || npm install
+    else
+      npm install
+    fi
+    if npm run | grep -q " build"; then
+      npm run build
+    else
+      echo "[start.sh] No build script defined in Frontend/package.json"
+    fi
+  fi
+  cd ..
+fi
+
+# 2) Start backend
 if [ -d "Backend" ]; then
   cd Backend
   if [ -f package.json ]; then
