@@ -374,7 +374,10 @@ const Signup: React.FC<SignupProps> = ({ onClose, onSwitchToLogin, onSignup }) =
     } catch (err: any) {
       // improved logging so network/CORS errors show up in browser console
       console.error('Signup fetch error:', err)
-      alert(err.message || 'Failed to send OTP')
+      const msg = err && err.message && err.message.toLowerCase().includes('failed to fetch')
+        ? 'Network error: could not reach the backend. Is the backend running on http://localhost:5000? Check server logs and CORS settings.'
+        : (err.message || 'Failed to send OTP')
+      alert(msg)
     } finally {
       setIsLoading(false)
     }

@@ -1,0 +1,7 @@
+node_modules
+Frontend/node_modules
+Backend/node_modules
+
+# Environment files (do NOT commit secrets)
+Backend/.env
+Frontend/.env

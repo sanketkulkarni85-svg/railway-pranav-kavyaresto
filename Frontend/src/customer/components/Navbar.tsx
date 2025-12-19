@@ -71,17 +71,6 @@ const Navbar: React.FC = () => {
         {/* 🛒 Cart + Auth actions - aligned right */}
   <div className="d-none d-lg-flex align-items-center">
           <Link
-            to="/admin-panel"
-            className="btn btn-outline-dark me-3"
-          >
-            Admin
-          </Link>
-          {auth && auth.user && (
-            <span className="me-3 text-muted small">
-              Hi, {auth.user.name || 'User'}
-            </span>
-          )}
-          <Link
             to="/cart"
             className={`position-relative text-dark nav-link ${cartAnimation ? 'cart-bounce' : ''}`}
             style={{
@@ -111,17 +100,7 @@ const Navbar: React.FC = () => {
  
         {/* 📱 Mobile Cart (same design retained) */}
   <div className="d-lg-none d-flex align-items-center gap-2">
-          <Link
-            to="/admin-panel"
-            className="btn btn-sm btn-outline-dark"
-          >
-            Admin
-          </Link>
-          {auth && auth.user && (
-            <span className="text-muted small">
-              {auth.user.name}
-            </span>
-          )}
+          {/* Removed Admin quick link and greeting for customer header */}
           <Link
             className={`nav-link position-relative text-white ${cartAnimation ? 'cart-bounce' : ''}`}
             to="/cart"

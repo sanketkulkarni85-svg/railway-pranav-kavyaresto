@@ -8,7 +8,30 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Middleware - during local development allow all origins so the frontend can reach the API
-app.use(cors())
+// Configure CORS behavior:
+// - If ALLOW_ALL_ORIGINS=true, reflect request origin (allow any origin) which
+//   works for dev and keeps credentials safe when not used.
+// - Otherwise, use CORS_ORIGIN if provided, or default to * (permissive dev mode).
+const allowAll = String(process.env.ALLOW_ALL_ORIGINS || '').toLowerCase() === 'true';
+let corsOptions;
+if (allowAll) {
+  // origin: true causes the middleware to set the Access-Control-Allow-Origin
+  // header to the request origin. This is more flexible than '*' when credentials
+  // might be used in the future.
+  corsOptions = { origin: true, optionsSuccessStatus: 200 };
+} else if (process.env.CORS_ORIGIN) {
+  corsOptions = { origin: process.env.CORS_ORIGIN, optionsSuccessStatus: 200 };
+} else {
+  corsOptions = { origin: '*', optionsSuccessStatus: 200 };
+}
+
+app.use(cors(corsOptions));
+
+// The cors() middleware above handles preflight requests. Avoid registering
+// a global app.options() with a wildcard path because some path-to-regexp
+// versions will throw on patterns like '*' or '/*'.
+
+console.log(`🔒 CORS configured. ALLOW_ALL_ORIGINS=${allowAll}, CORS_ORIGIN=${process.env.CORS_ORIGIN || '(not set)'})`)
 app.use(bodyParser.json())
 
 // Simple request logger to help debug frontend calls

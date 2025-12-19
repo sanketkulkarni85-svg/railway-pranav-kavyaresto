@@ -21,6 +21,8 @@ const Menu: React.FC = () => {
   const [selectedType, setSelectedType] = useState(
     localStorage.getItem('selectedType') || 'all'
   )
+  // Normalized form of selectedType used in filters and URL sync
+  const normalizedSelectedType = (selectedType || 'all').toLowerCase()
   const [searchQuery, setSearchQuery] = useState<string>(() => {
     const urlParams = new URLSearchParams(location.search)
     return urlParams.get('search') || ''
@@ -65,8 +67,45 @@ const Menu: React.FC = () => {
     if (searchQuery) params.set('search', searchQuery)
     if (selectedPrice && selectedPrice !== 'All Prices') params.set('price', selectedPrice)
     if (requestedItem) params.set('item', requestedItem)
-    navigate({ search: params.toString() }, { replace: true })
+
+    // Only navigate (replace) when the computed search differs from current to
+    // avoid unnecessary history updates or potential navigation loops.
+    const newSearch = params.toString()
+    const currentSearch = location.search.startsWith('?') ? location.search.slice(1) : location.search
+    // Debug: log what's being compared before navigation
+    console.debug('[Menu] URL sync check', {
+      selectedCategory,
+      normalizedSelectedType,
+      selectedPrice,
+      searchQuery,
+      requestedItem,
+      newSearch,
+      currentSearch
+    })
+    if (newSearch !== currentSearch) {
+      navigate({ search: newSearch }, { replace: true })
+    }
   }, [selectedCategory, normalizedSelectedType, selectedPrice, searchQuery, requestedItem, navigate])
+
+  // Debug: log filtered item counts when filters change so we can observe
+  // whether filtering produced results or an unexpected empty state.
+  useEffect(() => {
+    try {
+      // filteredItems is computed below; guard access in case of runtime ordering
+      // by reading length via a small wrapper.
+      const count = Array.isArray(filteredItems) ? filteredItems.length : -1
+      console.debug('[Menu] Filters applied', {
+        selectedCategory,
+        normalizedSelectedType,
+        selectedPrice,
+        searchQuery,
+        requestedItem,
+        filteredCount: count
+      })
+    } catch (err) {
+      console.error('[Menu] Error logging filteredItems', err)
+    }
+  }, [selectedCategory, normalizedSelectedType, selectedPrice, searchQuery, requestedItem])
 
   useEffect(() => {
     setSelectedSpiceLevels(prev => {
@@ -144,7 +183,6 @@ const Menu: React.FC = () => {
   const itemsSource = mergeItems(localMenuItems, backendItems)
 
   // Filter items based on category, type, price, search, and requested item
-  const normalizedSelectedType = (selectedType || 'all').toLowerCase()
 
   const filteredItems = itemsSource.filter(item => {
     const matchCategory =

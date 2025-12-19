@@ -226,73 +226,94 @@ const Category: React.FC = () => {
       <div className="row g-4 justify-content-center">
         {filteredCategories.map(category => (
           <div key={category.name} className="col-12 col-sm-6 col-md-3 col-lg-2">
-            <Link
-              to={
-                category.name === 'All Items'
-                  ? `/menu?type=${localStorage.getItem('selectedType') || 'all'}&category=All`
-                  : category.name === 'Desserts' || category.name === 'Beverages' || category.name === 'Kids'
-                    ? `/menu?type=all&category=${encodeURIComponent(category.name)}`
-                    : isTypeSelected
-                      ? `/menu?type=${localStorage.getItem('selectedType')}&category=${encodeURIComponent(category.name)}`
-                      : ''
-              }
-              onClick={(e) => {
-                // Only block navigation if it's not "All Items", "Desserts", "Beverages" or "Kids"
-                if (
-                  category.name !== 'All Items' &&
-                  category.name !== 'Desserts' &&
-                  category.name !== 'Beverages' &&
-                  category.name !== 'Kids' &&
-                  !isTypeSelected
-                ) {
-                  e.preventDefault()
-                  alert('Please select Veg or Non-Veg first!')
-                }
-              }}
-              className="text-decoration-none"
-            >
-              <div
-                className="card h-100 border-0 shadow-sm text-center position-relative overflow-hidden"
-                style={{
-                  borderRadius: '20px',
-                  transition: 'all 0.3s ease-in-out',
-                  cursor: 'pointer'
-                }}
-                onMouseEnter={(e: React.MouseEvent<HTMLDivElement>) => {
-                  const target = e.currentTarget as HTMLElement
-                  target.style.transform = 'translateY(-5px)'
-                  target.style.boxShadow = '0 8px 25px rgba(0, 0, 0, 0.15)'
-                }}
-                onMouseLeave={(e: React.MouseEvent<HTMLDivElement>) => {
-                  const target = e.currentTarget as HTMLElement
-                  target.style.transform = 'translateY(0)'
-                  target.style.boxShadow = '0 4px 15px rgba(0, 0, 0, 0.1)'
-                }}
-              >
-                <div className="card-body d-flex flex-column justify-content-center p-2 p-md-4">
-                  <div className="d-none d-sm-block" style={{ fontSize: '1.8rem', marginBottom: '0.8rem' }}>
-                    {category.icon}
-                  </div>
+                {(() => {
+                  // build target URL or render a local button when selection is required
+                  const toUrl = category.name === 'All Items'
+                    ? `/menu?type=${localStorage.getItem('selectedType') || 'all'}&category=All`
+                    : (category.name === 'Desserts' || category.name === 'Beverages' || category.name === 'Kids')
+                      ? `/menu?type=all&category=${encodeURIComponent(category.name)}`
+                      : (isTypeSelected ? `/menu?type=${localStorage.getItem('selectedType')}&category=${encodeURIComponent(category.name)}` : '')
 
-                  <h5 className="card-title fw-bold text-dark mb-1 mb-md-2">{category.name}</h5>
-                  <p className="text-muted mb-0">{category.count} items</p>
-                </div>
+                  if (!toUrl) {
+                    return (
+                      <div
+                        role="button"
+                        tabIndex={0}
+                        className="text-decoration-none"
+                        onClick={() => alert('Please select Veg or Non-Veg first!')}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') alert('Please select Veg or Non-Veg first!') }}
+                      >
+                        <div
+                          className="card h-100 border-0 shadow-sm text-center position-relative overflow-hidden"
+                          style={{
+                            borderRadius: '20px',
+                            transition: 'all 0.3s ease-in-out',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          <div className="card-body d-flex flex-column justify-content-center p-2 p-md-4">
+                            <div className="d-none d-sm-block" style={{ fontSize: '1.8rem', marginBottom: '0.8rem' }}>
+                              {category.icon}
+                            </div>
 
-                <div
-                  className="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
-                  style={{
-                    background: 'linear-gradient(135deg, rgba(255,165,0,0.9), rgba(255,107,0,0.9))',
-                    opacity: 0,
-                    transition: 'opacity 0.3s ease-in-out',
-                    borderRadius: '20px'
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget as HTMLElement).style.opacity = '1'}
-                  onMouseLeave={(e) => (e.currentTarget as HTMLElement).style.opacity = '0'}
-                >
-                  <span className="text-white fw-bold fs-5">Explore →</span>
-                </div>
-              </div>
-            </Link>
+                            <h5 className="card-title fw-bold text-dark mb-1 mb-md-2">{category.name}</h5>
+                            <p className="text-muted mb-0">{category.count} items</p>
+                          </div>
+
+                          <div
+                            className="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
+                            style={{
+                              background: 'linear-gradient(135deg, rgba(255,165,0,0.9), rgba(255,107,0,0.9))',
+                              opacity: 0,
+                              transition: 'opacity 0.3s ease-in-out',
+                              borderRadius: '20px'
+                            }}
+                            onMouseEnter={(e) => (e.currentTarget as HTMLElement).style.opacity = '1'}
+                            onMouseLeave={(e) => (e.currentTarget as HTMLElement).style.opacity = '0'}
+                          >
+                            <span className="text-white fw-bold fs-5">Explore →</span>
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  }
+
+                  return (
+                    <Link to={toUrl} className="text-decoration-none">
+                      <div
+                        className="card h-100 border-0 shadow-sm text-center position-relative overflow-hidden"
+                        style={{
+                          borderRadius: '20px',
+                          transition: 'all 0.3s ease-in-out',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        <div className="card-body d-flex flex-column justify-content-center p-2 p-md-4">
+                          <div className="d-none d-sm-block" style={{ fontSize: '1.8rem', marginBottom: '0.8rem' }}>
+                            {category.icon}
+                          </div>
+
+                          <h5 className="card-title fw-bold text-dark mb-1 mb-md-2">{category.name}</h5>
+                          <p className="text-muted mb-0">{category.count} items</p>
+                        </div>
+
+                        <div
+                          className="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
+                          style={{
+                            background: 'linear-gradient(135deg, rgba(255,165,0,0.9), rgba(255,107,0,0.9))',
+                            opacity: 0,
+                            transition: 'opacity 0.3s ease-in-out',
+                            borderRadius: '20px'
+                          }}
+                          onMouseEnter={(e) => (e.currentTarget as HTMLElement).style.opacity = '1'}
+                          onMouseLeave={(e) => (e.currentTarget as HTMLElement).style.opacity = '0'}
+                        >
+                          <span className="text-white fw-bold fs-5">Explore →</span>
+                        </div>
+                      </div>
+                    </Link>
+                  )
+                })()}
           </div>
         ))}
       </div>
