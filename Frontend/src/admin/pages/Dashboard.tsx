@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { orders } from "../../data/orders";
+import { orders as localOrdersSample } from "../../data/orders";
 
 import {
   FaShoppingCart,
@@ -17,7 +17,38 @@ const Dashboard: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  const [localOrders, setLocalOrders] = useState(orders);
+  const [localOrders, setLocalOrders] = useState(localOrdersSample);
+
+  // Poll backend for latest orders (every 5s) so admin dashboard shows new customer orders
+  useEffect(() => {
+    let mounted = true
+    const fetchOrders = async () => {
+      try {
+        const res = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/orders`)
+        if (!res.ok) throw new Error('Failed to fetch')
+        const data = await res.json()
+        if (mounted && data && Array.isArray(data.orders)) {
+          // Map backend orders into the UI shape expected by the dashboard
+          const mapped = data.orders.map((o: any) => ({
+            id: o._id || o.id,
+            customerName: (o.user && o.user.name) || (o.customerName) || 'Guest',
+            customerEmail: (o.user && o.user.email) || (o.customerEmail) || '',
+            items: o.items || [],
+            total: o.total || 0,
+            status: o.status ? (o.status.charAt(0).toUpperCase() + o.status.slice(1)) : 'Pending',
+          }))
+          setLocalOrders(mapped)
+        }
+      } catch (err) {
+        // leave sample data if fetch fails
+        console.warn('Failed to load orders from backend', err)
+      }
+    }
+
+    fetchOrders()
+    const id = setInterval(fetchOrders, 5000)
+    return () => { mounted = false; clearInterval(id) }
+  }, [])
 
   // FIXED: Authentication
   useEffect(() => {

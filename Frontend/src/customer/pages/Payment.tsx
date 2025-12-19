@@ -519,14 +519,38 @@ const Payment: React.FC = () => {
         createdAt: new Date().toISOString()
       }
 
-      // Save to localStorage orders array (append)
-      try {
-        const existing = JSON.parse(localStorage.getItem('orders') || '[]')
-        existing.push(order)
-        localStorage.setItem('orders', JSON.stringify(existing))
-      } catch (e) {
-        localStorage.setItem('orders', JSON.stringify([order]))
+      // Persist order to backend so admin dashboard can fetch it.
+      const orderPayload = {
+        restaurantId: import.meta.env.VITE_RESTAURANT_ID || 'default_restaurant',
+        items: cart.map(ci => ({
+          name: ci.name,
+          price: ci.price,
+          quantity: ci.quantity,
+          spiceLevel: ci.spiceLevel,
+          subtotal: (ci.price * ci.quantity)
+        })),
+        total: parseFloat(total.toFixed(2)),
+        paymentStatus: 'paid'
       }
+
+      ;(async () => {
+        try {
+          const res = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/orders`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(orderPayload)
+          })
+          if (!res.ok) {
+            console.warn('Failed to persist order to backend', await res.text())
+          } else {
+            const data = await res.json()
+            // save server id so tracking can reference it
+            sessionStorage.setItem('serverOrderId', data.order && data.order._id ? data.order._id : '')
+          }
+        } catch (err) {
+          console.warn('Order persist error:', err)
+        }
+      })()
 
       // Mark session storage for immediate post-payment behavior
       sessionStorage.setItem('paymentCompleted', 'true')
